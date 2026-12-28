@@ -487,7 +487,7 @@ for (const cam of backCams) {
                 constraints: { audio: false, video: { deviceId: { exact: cam.deviceId } } }
               });
             }
-
+}
           // Hiçbir arka kamera çalışmazsa son çare olarak varsayılan kamerayı dene.
           if (i === queue.length - 1 && !finalFallbackAdded && !deviceId) {
             finalFallbackAdded = true;
