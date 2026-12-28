@@ -465,8 +465,21 @@
             backCamsChecked = true;
             const exclude = new Set([...triedDeviceIds, ...queuedDeviceIds]);
             const backCams = (await this._getBackCameras(exclude)).slice(0, 4);
-            for (const cam of backCams) {
+for (const cam of backCams) {
               queuedDeviceIds.add(cam.deviceId);
+              queue.push({
+                label: `Arka lens (HD): ${cam.label || cam.deviceId.slice(0, 6)}`,
+                deviceId: cam.deviceId,
+                timeoutMs: 8000,
+                constraints: {
+                  audio: false,
+                  video: {
+                    deviceId: { exact: cam.deviceId },
+                    width: { ideal: 1280 },
+                    height: { ideal: 960 }
+                  }
+                }
+              });
               queue.push({
                 label: `Arka lens: ${cam.label || cam.deviceId.slice(0, 6)}`,
                 deviceId: cam.deviceId,
@@ -474,7 +487,6 @@
                 constraints: { audio: false, video: { deviceId: { exact: cam.deviceId } } }
               });
             }
-          }
 
           // Hiçbir arka kamera çalışmazsa son çare olarak varsayılan kamerayı dene.
           if (i === queue.length - 1 && !finalFallbackAdded && !deviceId) {
