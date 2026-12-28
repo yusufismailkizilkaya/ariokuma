@@ -546,10 +546,21 @@
       }
     }
 
-    async _tryBlackFrameFallback(mySeq) {
-      if (mySeq !== this._startSeq || this._blackFrameSwitches >= 3) return false;
-      const nextCams = await this._getBackCameras(this._triedBlackDeviceIds);
-      if (!nextCams.length || mySeq !== this._startSeq) return false;
+async _tryBlackFrameFallback(mySeq) {
+      if (mySeq !== this._startSeq) return false;
+      const nextCams = this._blackFrameSwitches >= 3
+        ? []
+        : await this._getBackCameras(this._triedBlackDeviceIds);
+      if (mySeq !== this._startSeq) return false;
+
+      if (!nextCams.length) {
+        if (typeof this.onError === 'function') {
+          try {
+            this.onError(new Error('Arka kamera siyah görüntü veriyor ve denenecek başka arka lens bulunamadı.'));
+          } catch (_) {}
+        }
+        return false;
+      }
 
       for (const nextCam of nextCams) {
         if (mySeq !== this._startSeq || this._blackFrameSwitches >= 3) return false;
