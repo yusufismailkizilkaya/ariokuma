@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>&#8203;</title>
+<style>
+:root{--muted:#31586e;--line:rgba(255,255,255,.95)}
+*{box-sizing:border-box}
+html{min-height:100%;background:#046a86}
+body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#06354f}
+#sea{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#bff8ff,#2fd3e0 25%,#0795b8 60%,#034a70)}
+#sea::before{content:"";position:absolute;top:-10%;left:-20%;right:-20%;height:75%;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);background:repeating-linear-gradient(105deg,transparent 0 40px,rgba(255,255,255,.2) 60px 85px,transparent 110px 150px);animation:ray 7s ease-in-out infinite alternate}
+@keyframes ray{to{transform:translateX(60px);opacity:.5}}
+#sea i{position:absolute;font-style:normal}
+.bub{border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 32% 28%,#fff 0 10%,rgba(255,255,255,.1) 40%,rgba(255,255,255,.4));animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh)}}
+.fish{left:0;animation:swim linear infinite}
+@keyframes swim{from{transform:translateX(110vw)}to{transform:translateX(-80px)}}
+header,.subject-box,.q-card,.modal,.dock,.toast,.admin-row,.log-box{background:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.62));border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,80,130,.2),inset 0 1px 0 #fff;}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+input,select,button{font:inherit;color:#06354f;background:linear-gradient(#fff,#d9f2ff);border:1px solid #6dbbe0;border-radius:99px;padding:8px 14px}
+button{cursor:pointer;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(0,80,130,.18)}
+:focus-visible{outline:3px solid #0067a8;outline-offset:2px}
+.logo-btn{width:48px;height:48px;padding:0;overflow:hidden;border-radius:14px;display:grid;place-items:center}
+.logo-btn img{width:48px;height:48px;object-fit:cover}
+.logo-fallback,.logo-btn.fallback img{display:none}
+.logo-btn.fallback .logo-fallback{display:block;font-size:.7rem}
+#conn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#fff3c4;color:#765200;font-weight:700;font-size:.85rem}
+#conn i{width:12px;height:12px;border-radius:50%;background:#f5b400;box-shadow:0 0 8px #f5b400}
+#conn.ok{background:#dcffd6;color:#166b12}#conn.ok i{background:#2fc41f;box-shadow:0 0 8px #2fc41f}
+#conn.bad{background:#ffe0e0;color:#9b1212}#conn.bad i{background:#e52b2b;box-shadow:0 0 8px #e52b2b}
+.wrap{max-width:1020px;margin:20px auto;padding:0 16px 130px}
+#search{width:100%;margin-bottom:10px}
+#summary{margin:0 0 12px;font-weight:700}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.subject-box{position:relative;padding:20px;border-radius:20px;cursor:pointer;text-align:left}
+button.subject-box{font-weight:400}
+.subject-box.done{background:linear-gradient(#f2ffe9,#c4f5ae)}
+.tick{position:absolute;inset:0;display:grid;place-items:center;font-size:5.5rem;opacity:.82;pointer-events:none}
+progress{width:100%;height:8px;margin-top:8px;accent-color:#2fae1f}
+.title{font-size:1.1rem;font-weight:700;padding-right:24px}
+.sub{margin-top:6px;font-size:.85rem;color:var(--muted)}
+.workspace,.dock,.modal-backdrop,.toast{display:none}
+.workspace.open{display:block}
+.row,.workspace-head,.choices,.outcome-row,.admin-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.workspace-head{justify-content:space-between;margin-bottom:14px}
+.q-list,.admin-list{display:grid;gap:10px;margin-top:8px}
+.q-card{padding:14px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;border-radius:18px;scroll-margin:80px}
+.q-card.missing{border-left:6px solid #f08a00}
+.q-num{text-align:center;font-weight:800}
+.opt-btn{width:44px;height:44px;padding:0;border-radius:50%}
+.opt-btn.active,button.ok,button.primary{background:linear-gradient(#b6f59a,#3fbf2a 55%,#5fd644);color:#06300a;border-color:#2b931b}
+.outcome-row{margin-top:10px}
+.outcome-row input{flex:1 1 220px}
+button.warn{background:linear-gradient(#ffe9a8,#ffbf2e)}
+button.bad{background:linear-gradient(#ffd0d0,#ff8080)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:35;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
+.dock.open{display:flex}
+.modal-backdrop{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;padding:16px;background:rgba(0,55,90,.5)}
+.modal-backdrop.open{display:flex}
+.modal{width:100%;max-width:840px;max-height:88vh;overflow:auto;border-radius:22px;padding:20px;background:#f2fbff}
+.modal.small{max-width:420px;text-align:center}
+.modal label{display:block;margin:16px 0 6px}
+.admin-row{justify-content:space-between;padding:10px 12px;border-radius:14px}
+.log-box{max-height:220px;overflow:auto;padding:10px;border-radius:12px;font-size:.8rem;overflow-wrap:anywhere}
+.toast{position:fixed;right:16px;left:16px;bottom:130px;z-index:95;padding:10px 14px;border-radius:14px}
+#centerImg{position:absolute;left:50%;transform:translateX(-50%);height:48px;max-width:38vw;object-fit:contain;border-radius:10px}
+@media (max-width:520px){#connText{display:none}}
+header{background:linear-gradient(#fff,#d5f7ff 48%,#a9eaf7 52%,#d9fbff)}
+.subject-box,.q-card{border-width:2px;border-radius:24px 24px 24px 8px}
+button.subject-box{background:linear-gradient(rgba(255,255,255,.97),rgba(224,251,255,.93) 48%,rgba(190,240,250,.9) 52%,rgba(232,253,255,.95))}
+button.subject-box.done{background:linear-gradient(#f4ffe8,#d6fcb8 48%,#b4f08c 52%,#dcffc4)}
+button.subject-box:active{transform:scale(.97)}
+#summary{color:#033b52;background:rgba(255,255,255,.85);padding:6px 14px;border-radius:99px;display:inline-block}
+#summary:empty{display:none}
+textarea{width:100%;font:inherit;padding:10px;border-radius:14px;border:1px solid #6dbbe0;margin-bottom:8px}
+.group{border:2px dashed #3aa9d6;border-radius:14px;padding:8px;margin-top:8px;min-height:60px}
+.chip{touch-action:none;cursor:grab;user-select:none;padding:8px 12px;border-radius:99px;background:linear-gradient(#fff,#bfeeff);border:1px solid #4aaed8;position:relative}
+.chip.drag{z-index:99;pointer-events:none;box-shadow:0 8px 20px rgba(0,60,90,.4)}
+.group.list{display:flex;flex-direction:column;gap:6px}
+.group .chip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.group .chip button{padding:0 9px}
+</style>
+</head>
+<body>
+<div id="sea" aria-hidden="true"></div>
+<header>
+  <button type="button" class="logo-btn" id="logoBtn" aria-label="Logo">
+    <img id="logoImg" src="https://raw.githubusercontent.com/yusufismailkizilkaya/ses786/main/SubhanAllah1.jpg" alt="Logo" referrerpolicy="no-referrer">
+    <span class="logo-fallback">SINAV</span>
+  </button>
+  <img id="centerImg" src="https://raw.githubusercontent.com/yusufismailkizilkaya/ses786/main/bismillahirrahmanirrahim.jpg" alt="Bismillahirrahmanirrahim" referrerpolicy="no-referrer">
+  <div id="conn" role="status"><span>🐞</span><i></i><span id="connText">Bağlanıyor</span></div>
+</header>
+<main class="wrap">
+  <section id="lobby"><input id="search" type="search" placeholder="Ders ara…" aria-label="Ders ara"><p id="summary"></p><div class="subject-grid" id="subjectBoxes"></div></section>
+  <section class="workspace" id="workspace">
+    <div class="workspace-head">
+      <div class="row"><button type="button" id="backBtn">← Dersler</button><strong id="activeSubjectName"></strong><span id="activeCountText"></span></div>
+      <button type="button" class="warn" id="missingJumpBtn"></button>
+    </div>
+    <div class="q-list" id="questionCards"></div>
+  </section>
+</main>
+<div class="dock" id="dock">
+  <button type="button" class="opt-btn" data-qopt="A">A</button>
+  <button type="button" class="opt-btn" data-qopt="B">B</button>
+  <button type="button" class="opt-btn" data-qopt="C">C</button>
+  <button type="button" class="opt-btn" data-qopt="D">D</button>
+  <button type="button" class="opt-btn" data-qopt="E">E</button>
+  <button type="button" id="dockSameBtn">Yukarıdaki Kazanım</button>
+</div>
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="workspace-head"><strong>Ayarlar</strong><button type="button" id="closeModalBtn">Kapat</button></div>
+    <label>Aktif Sınav</label>
+    <div class="row"><select id="examSelect"></select><input id="newExamName" placeholder="Yeni sınav"><button type="button" class="primary" id="addExamBtn">Ekle</button></div>
+    <label for="renameExamName">Seçili Sınavın Adını Değiştir</label>
+    <div class="row"><input id="renameExamName" placeholder="Yeni ad"><button type="button" class="primary" id="renameExamBtn">Adı Değiştir</button></div>
+    <label>Genel Kontroller</label>
+    <div class="row"><button type="button" id="toggleScrollBtn">Oto Kaydır: Kapalı</button><button type="button" id="toggleAudioBtn">Ses: Bekliyor</button><button type="button" class="ok" id="exportCsvBtn">CSV İndir</button></div>
+    <label>Ders Ekle ve Soru Sayısı Belirle</label>
+    <div class="row"><input id="subjectNameInput" list="subjectList" placeholder="Ders adı"><datalist id="subjectList"></datalist><input id="subjectCountInput" type="number" min="1" max="200" value="20" style="width:92px"><button type="button" class="ok" id="addSubjectBtn">Ders Ekle</button></div>
+    <label for="bulkText">Metinden Toplu Ders Ekle (her satıra: ders adı, soru sayısı)</label>
+    <textarea id="bulkText" rows="5" placeholder="Matematik 9, 20&#10;Türkçe 9, 25"></textarea>
+    <button type="button" class="ok" id="bulkBtn">Hepsini Ekle</button>
+    <label for="groupName">CSV Ayarları: dersi “Tüm Dersler”den gruba sürükleyin (aynı ders birden fazla gruba eklenebilir). Grup içinde sürükleyerek CSV sırasını değiştirin.</label>
+    <div class="row"><input id="groupName" placeholder="Grup adı (ör. 1. Oturum)"><button type="button" class="primary" id="addGroupBtn">Grup Ekle</button></div>
+    <div id="groupArea"></div>
+    <label>Dersler (Sürükle-Bırak Sırala)</label>
+    <div class="admin-list" id="adminSubjectList"></div>
+    <label>Giriş ve Değişiklik Logları (IP + Zaman + İşlem)</label>
+    <div class="log-box" id="logBox"></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true"><div class="modal small">
+  <p id="confirmText"></p>
+  <div class="row" style="justify-content:center"><button type="button" id="noBtn">Hayır, geri dön</button><button type="button" class="ok" id="yesBtn">Evet, doğru</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<audio id="audioPlayer" src="https://raw.githubusercontent.com/yusufismailkizilkaya/ses786/main/kuffar.mp3" loop preload="auto"></audio>
+<script>
+const DB = "https://sinavkazanimlaricevapanahtari-default-rtdb.asia-southeast1.firebasedatabase.app";
+const STATE_URL = `${DB}/portalState.json`;
+const LOGS_URL = `${DB}/portalLogs.json`;
+const LOGS_QUERY = `${LOGS_URL}?orderBy=%22%24key%22&limitToLast=200`;
+const EMOJI = `Türkçe 📖;Matematik 📐;Fen Bilimleri 🔬;Sosyal Bilgiler 🌍;T.C. İnkılap Tarihi ve Atatürkçülük 🏛️;Yabancı Dil (İngilizce) 🇬🇧;Seçmeli İkinci Yabancı Dil (Almanca) 🇩🇪;Fransızca 🇫🇷;Din Kültürü ve Ahlak Bilgisi 🕌;Görsel Sanatlar 🎨;Müzik 🎵;Beden Eğitimi ve Spor ⚽;Bilişim Teknolojileri ve Yazılım 💻;Teknoloji ve Tasarım 🛠️;Rehberlik ve Kariyer Yönlendirme 🧭;Okuma Becerileri 📚;Yazarlık ve Yazma Becerileri ✍️;Osmanlı Türkçesi 📜;Yaşayan Dil ve Lehçeler 🗣️;Matematik ve Bilim Uygulamaları 🧪;Robotik Kodlama 🤖;Yapay Zekâ Uygulamaları 🧠;Çevre Eğitimi ve İklim Değişikliği 🌱;Dijital Sanatlar 🖥️;Geleneksel Sanatlar 🏺;Halk Oyunları 💃;Masal ve Destanlarımız 🐉;Görgü Kuralları ve Nezaket 🤝;Spor ve Fiziki Etkinlikler 🏃;Oyun ve Oyun Etkinlikleri 🎲;Hukuk ve Adalet ⚖️;Medya Okuryazarlığı 📰;Düşünme Eğitimi 💡;Proje Tasarımı ve Uygulamaları 📊;Temel Yaşam Becerileri 🩺;Afet Bilinci 🚨;Kültür ve Medeniyetimize Yön Verenler 🏰;Ahlak ve Vatandaşlık Eğitimi 🪪;Okul Temelli Sosyal Sorumluluk Çalışmaları 🤲;Türk Sosyal Hayatında Aile 👨‍👩‍👧‍👦;Kur'an-ı Kerim 📖;Peygamberimizin Hayatı 🌙;Temel Dinî Bilgiler 📿;Türk Dili ve Edebiyatı 🖋️;Fizik ⚛️;Kimya ⚗️;Biyoloji 🧬;Tarih ⏳;Coğrafya 🗺️;Felsefe 🤔;Sağlık Bilgisi ve Trafik Kültürü 🚦;Seçmeli Matematik ➕;Temel Matematik ➕;Seçmeli Türk Dili ve Edebiyatı 📕;Seçmeli Tarih 🏺;Çağdaş Türk ve Dünya Tarihi 🌐;Seçmeli Coğrafya 📍;Seçmeli Fizik ⚡;Seçmeli Kimya 🧪;Seçmeli Biyoloji 🦠;Seçmeli Birinci Yabancı Dil 🌍;Matematik Uygulamaları 🧮;Astronomi ve Uzay Bilimleri 🔭;Sosyal Bilim Çalışmaları 📈;Psikoloji 🧩;Sosyoloji 👥;Mantık 🔗;Demokrasi ve İnsan Hakları 🗳️;Temel Hukuk Bilgisi 📜;Girişimcilik 🚀;Türk Kültür ve Medeniyet Tarihi 🏛️;Türk Düşünce Tarihi 💭;Metin Tahlilleri 🔍;Ortak Türk Edebiyatı ✒️;Ortak Türk Tarihi 🛡️;Türk Dünyası Coğrafyası 🧭;İklim, Çevre ve Yenilikçi Çözümler ♻️;İslam Bilim Tarihi 🔭;Klasik Ahlak Metinleri 📘;Adabımuaşeret 🕯️;Arapça 🔤;Mesleki Arapça 🕋;Tefsir 🔎;Hadis 🎙️;Fıkıh ⚖️;Kelam 💬;Akaid 🧱;Siyer 🛤️;Hitabet ve Mesleki Uygulama 🎤;Dinî Musiki 🎶;Ebru 🌊;Hüsnühat 🖌️;Çalgı Eğitimi 🎸;Atletik Performans 🏅`.split(";").map(x => [x.slice(0, x.lastIndexOf(" ")), x.slice(x.lastIndexOf(" ") + 1)]);
+const SUBJECTS = EMOJI.map(x => x[0]);
+const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/â/g, "a").replace(/î/g, "i").replace(/[’']/g, "").replace(/[\s\-\d.]+/g, " ").trim();
+const ICONS = new Map(EMOJI.map(([n, e]) => [norm(n), e]));
+Object.entries({ "İngilizce": "🇬🇧", "Almanca": "🇩🇪", "Edebiyat": "🖋️", "Din Kültürü": "🕌", "Geometri": "📐", "Fen": "🔬", "İnkılap": "🏛️", "Sosyal": "🌍", "Din Kült": "🕌", "Beden": "⚽", "Bilişim": "💻", "Rehberlik": "🧭" })
+  .forEach(([n, e]) => ICONS.set(norm(n), e));
+// Uzun ad önce aranır: "Seçmeli Fizik", "Fizik"ten önce eşleşir
+const KEYS = [...ICONS.keys()].sort((a, b) => b.length - a.length);
+const label = name => {
+  const n = norm(name), key = KEYS.find(k => n.includes(k));
+  return `${key ? ICONS.get(key) : "📘"} ${name}`;
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clamp = n => Math.max(1, Math.min(200, Number(n) || 20));
+
+let cloud = {};          // Firebase'deki verinin birebir kopyası
+let logs = {};
+let ready = false;       // ilk veri gelmeden yazma yapılmaz
+let activeSubject = "";
+let focusedQ = 1;
+let autoScroll = false;
+let clientIp = "BİLİNMİYOR";
+let builtKey = "";
+
+// Bağlantı göstergesi: yeşil = sağlam, sarı = bekliyor, kırmızı = hata
+let streamState = "wait", writeFailed = false;
+function showConn() {
+  const st = !navigator.onLine || streamState === "bad" || writeFailed ? "bad" : streamState;
+  $("conn").className = st;
+  $("connText").textContent = { ok: "Bağlı", wait: "Bağlanıyor", bad: writeFailed ? "Kayıt hatası" : "Bağlantı yok" }[st];
+}
+addEventListener("online", showConn);
+addEventListener("offline", showConn);
+
+// Akvaryum
+const still = false; // telefon ayarı ne olursa olsun hareket etsin
+for (let i = 0; i < 22; i++) {
+  const el = document.createElement("i"), fish = i > 15, size = 12 + Math.random() * 36;
+  el.className = fish ? "fish" : "bub";
+  if (fish) {
+    el.textContent = ["🐠", "🐟", "🐡"][i % 3];
+    el.style.cssText = `top:${20 + (i - 16) * 12}%;font-size:${22 + Math.random() * 20}px`;
+  } else el.style.cssText = `left:${Math.random() * 95}%;bottom:-60px;width:${size}px;height:${size}px`;
+  const time = 14 + Math.random() * 14;
+  el.style.animationDuration = time + "s";
+  el.style.animationDelay = -Math.random() * time + "s";
+  if (still) {
+    el.style.animation = "none";
+    if (fish) el.style.left = Math.random() * 85 + "%"; else el.style.bottom = Math.random() * 90 + "%";
+  }
+  $("sea").appendChild(el);
+}
+
+// Firebase boş dizi/nesneleri sildiği için eksik alanlar burada tamamlanır
+const exams = () => cloud.exams || {};
+const examId = () => exams()[cloud.activeExam] ? cloud.activeExam : Object.keys(exams())[0] || "ex_1";
+function exam() {
+  const e = exams()[examId()] || {};
+  return { name: e.name || "Ortak Sınav", order: Object.values(e.order || {}), counts: e.counts || {}, answers: e.answers || {}, groups: Object.values(e.groups || {}), groupOf: e.groupOf || {}, glist: e.glist || {} };
+}
+const answer = (subj, q) => exam().answers[subj]?.[q] || {};
+
+function toast(msg) {
+  $("toast").textContent = msg;
+  $("toast").style.display = "block";
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => ($("toast").style.display = "none"), 3000);
+}
+
+// Gelen/giden veriyi yerel kopyaya işler
+function apply(root, path, data) {
+  const keys = path.split("/").filter(Boolean);
+  if (!keys.length) return data || {};
+  let node = root;
+  keys.slice(0, -1).forEach(k => (node = node[k] ??= {}));
+  const last = keys[keys.length - 1];
+  if (data === null) delete node[last]; else node[last] = data;
+  return root;
+}
+
+// Yalnızca değişen alanlar yazılır; öğretmenler birbirinin verisini ezmez
+async function write(changes) {
+  if (!ready) { toast("Bağlantı bekleniyor, kaydedilmedi."); return false; }
+  Object.entries(changes).forEach(([p, v]) => (cloud = apply(cloud, p, v)));
+  render();
+  try {
+    const r = await fetch(STATE_URL, { method: "PATCH", body: JSON.stringify(changes) });
+    if (!r.ok) throw new Error(r.status);
+    writeFailed = false; showConn();
+    return true;
+  } catch (e) {
+    writeFailed = true; showConn();
+    toast(`KAYDEDİLEMEDİ (${e.message}). İnterneti ve Firebase kurallarını kontrol edin.`);
+    return false;
+  }
+}
+const base = () => `exams/${examId()}`;
+// Sınav henüz veritabanında yoksa adı da yazılsın
+const named = () => ({ [`${base()}/name`]: exam().name });
+
+function log(type, detail) {
+  const entry = { ts: Date.now(), t: new Date().toLocaleString("tr-TR"), ip: clientIp, type, detail };
+  fetch(LOGS_URL, { method: "POST", body: JSON.stringify(entry) })
+    .then(r => { writeFailed = !r.ok; showConn(); })
+    .catch(() => { writeFailed = true; showConn(); });
+}
+
+function listen(url, onData) {
+  const src = new EventSource(url);
+  const handle = patch => ev => {
+    const { path, data } = JSON.parse(ev.data);
+    if (patch) Object.entries(data).forEach(([k, v]) => onData(`${path}/${k}`, v));
+    else onData(path, data);
+  };
+  src.addEventListener("put", handle(false));
+  src.addEventListener("patch", handle(true));
+  const state = v => { if (url === STATE_URL) { streamState = v; showConn(); } };
+  src.addEventListener("put", () => state("ok"));
+  src.addEventListener("cancel", () => state("bad"));
+  src.onopen = () => state("ok");
+  src.onerror = () => { state(src.readyState === 2 ? "bad" : "wait"); if (src.readyState === 2) toast("Veritabanına bağlanılamadı. Firebase kurallarını kontrol edin."); };
+}
+
+const isDone = (subj, q) => !!answer(subj, q).choice && !!(answer(subj, q).outcome || "").trim();
+function countDone(subj) {
+  let n = 0;
+  for (let i = 1; i <= (exam().counts[subj] || 20); i++) if (isDone(subj, i)) n++;
+  return n;
+}
+
+function renderLobby() {
+  const ex = exam(), box = $("subjectBoxes"), q = norm($("search").value);
+  box.innerHTML = ex.order.length ? "" : `<div class="subject-box" style="grid-column:1/-1">
+    <div class="title">${ready ? "Ders bulunmuyor" : "Yükleniyor…"}</div>
+    <div class="sub">${ready ? "Logoya 9 kez tıklayarak ders ekleyin." : ""}</div></div>`;
+  let finished = 0;
+  [...ex.order].sort((a, b) => (countDone(a) === (ex.counts[a] || 20)) - (countDone(b) === (ex.counts[b] || 20))).forEach(subj => {
+    const total = ex.counts[subj] || 20, done = countDone(subj), full = done === total;
+    if (full) finished++;
+    if (!norm(subj).includes(q)) return;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "subject-box" + (full ? " done" : "");
+    card.innerHTML = `${full ? '<span class="tick" title="Tamamlandı">✅</span>' : ""}<div class="title">${esc(label(subj))}</div>
+      <div class="sub">${full ? "Tamamlandı" : `${done} / ${total} soru`}</div><progress max="${total}" value="${done}"></progress>`;
+    card.onclick = () => askSubject(subj);
+    box.appendChild(card);
+  });
+  $("summary").textContent = ex.order.length ? `${ex.name}: ${finished} / ${ex.order.length} ders tamamlandı` : "";
+}
+
+function askSubject(subj) {
+  $("confirmText").innerHTML = `<b>${esc(label(subj))}</b> isimli derse kazanım ve cevap anahtarı giriyorsunuz. Doğru mu?`;
+  $("confirmModal").classList.add("open");
+  $("noBtn").onclick = () => $("confirmModal").classList.remove("open");
+  $("yesBtn").onclick = () => {
+    $("confirmModal").classList.remove("open");
+    activeSubject = subj;
+    focusedQ = 1;
+    log("DERS_GIRIS", `${exam().name} | ${subj}`);
+    render();
+    scrollTo(0, 0);
+  };
+  $("noBtn").focus();
+}
+$("search").oninput = renderLobby;
+
+function setChoice(q, ch) {
+  if (!activeSubject) return;
+  focusedQ = q;
+  const next = answer(activeSubject, q).choice === ch ? "" : ch;
+  log("SIK_DEGISTI", `${exam().name} | ${activeSubject} S${q} -> ${next || "BOŞ"}`);
+  write({ ...named(), [`${base()}/answers/${activeSubject}/${q}/choice`]: next });
+  if (autoScroll && next) scrollToQ(q + 1);
+}
+
+function setOutcome(q, text) {
+  log("KAZANIM_GIRIS", `${exam().name} | ${activeSubject} S${q}: "${text.slice(0, 60)}"`);
+  write({ ...named(), [`${base()}/answers/${activeSubject}/${q}/outcome`]: text });
+}
+
+function copyOutcome(q) {
+  if (q <= 1) return;
+  const prev = (answer(activeSubject, q - 1).outcome || "").trim();
+  if (!prev) return toast("Üst soruda kazanım yok.");
+  setOutcome(q, prev);
+}
+
+const scrollToQ = q => document.querySelector(`[data-q="${q}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+// Kartlar bir kez kurulur, sonra yerinde güncellenir: yazarken metin kaybolmaz
+function renderQuestions() {
+  const subj = activeSubject, total = exam().counts[subj] || 20, list = $("questionCards");
+  const key = `${examId()}|${subj}|${total}`;
+  if (key !== builtKey) {
+    builtKey = key;
+    list.innerHTML = "";
+    for (let i = 1; i <= total; i++) {
+      const card = document.createElement("div");
+      card.dataset.q = i;
+      card.innerHTML = `<div class="q-num">S${i}</div><div>
+        <div class="choices">${[..."ABCDE"].map(c => `<button type="button" class="opt-btn" data-ch="${c}">${c}</button>`).join("")}</div>
+        <div class="outcome-row"><input placeholder="${i}. soru kazanımı...">
+        <button type="button" data-copy>Yukarıdaki kazanımın aynısı</button></div></div>`;
+      card.onclick = e => {
+        focusedQ = i;
+        if (e.target.dataset.ch) setChoice(i, e.target.dataset.ch);
+        if ("copy" in e.target.dataset) copyOutcome(i);
+      };
+      card.onfocusin = () => (focusedQ = i);
+      card.querySelector("input").onchange = e => setOutcome(i, e.target.value);
+      list.appendChild(card);
+    }
+  }
+  const missing = [];
+  [...list.children].forEach((card, idx) => {
+    const item = answer(subj, idx + 1), inp = card.querySelector("input");
+    if (!isDone(subj, idx + 1)) missing.push(idx + 1);
+    card.className = "q-card" + (isDone(subj, idx + 1) ? "" : " missing");
+    card.querySelectorAll("[data-ch]").forEach(b => b.classList.toggle("active", b.dataset.ch === item.choice));
+    if (inp !== document.activeElement) inp.value = item.outcome || "";
+  });
+  $("activeSubjectName").textContent = label(subj);
+  $("activeCountText").textContent = missing.length ? `${total - missing.length} / ${total}` : "✅ Tamamlandı";
+  $("missingJumpBtn").style.display = missing.length ? "inline-block" : "none";
+  $("missingJumpBtn").textContent = `İlk Eksiğe Git (S${missing[0]})`;
+  $("missingJumpBtn").onclick = () => scrollToQ(missing[0]);
+}
+
+let dragging = false;
+// Firebase anahtarında . # $ [ ] / kullanılamaz
+const gkey = g => encodeURIComponent(g).replace(/\./g, "%2E");
+// Grubun sıralı ders listesi; eski tek gruplu atamalar da okunur
+const members = (ex, g) => Object.values(ex.glist[gkey(g)] || ex.order.filter(s => ex.groupOf[s] === g)).filter(s => ex.order.includes(s));
+function listChanges(ex, g, list) {
+  const changes = { [`${base()}/glist/${gkey(g)}`]: list && list.length ? list : null };
+  Object.keys(ex.groupOf).filter(s => ex.groupOf[s] === g).forEach(s => (changes[`${base()}/groupOf/${s}`] = null));
+  return changes;
+}
+
+function renderGroups() {
+  if (dragging) return;
+  const ex = exam(), area = $("groupArea");
+  area.innerHTML = "";
+  ["", ...ex.groups].forEach(g => {
+    const box = document.createElement("div");
+    box.className = g ? "group list" : "group row";
+    box.dataset.group = g;
+    box.innerHTML = `<strong style="width:100%">${g ? esc(g) : "Tüm Dersler"}</strong>`;
+    (g ? members(ex, g) : ex.order).forEach((s, i) => box.appendChild(chip(s, g, i)));
+    if (g) {
+      const get = document.createElement("button"), del = document.createElement("button");
+      get.type = del.type = "button";
+      get.textContent = "Bu grubu CSV indir";
+      get.onclick = () => downloadCsv(members(exam(), g).map(s => [g, s]), `${ex.name}_${g}`);
+      del.textContent = "Grubu sil";
+      del.className = "bad";
+      del.onclick = () => write({ ...listChanges(exam(), g, null), [`${base()}/groups`]: exam().groups.filter(x => x !== g) });
+      box.append(get, del);
+    }
+    area.appendChild(box);
+  });
+}
+
+// from grubundaki dersi to grubuna, target dersinin önüne/arkasına bırakır
+function dropSubject(subj, from, to, target, after) {
+  const ex = exam();
+  if (target === subj && from === to) return;
+  const current = g => (g ? members(ex, g) : ex.order);
+  const list = current(to).filter(s => s !== subj);
+  let at = list.indexOf(target);
+  at = at < 0 ? list.length : at + (after ? 1 : 0);
+  list.splice(at, 0, subj);
+  let changes = {};
+  if (to) changes = listChanges(ex, to, list);
+  else if (!from) changes = { [`${base()}/order`]: list };
+  if (from && from !== to) Object.assign(changes, listChanges(ex, from, members(ex, from).filter(s => s !== subj)));
+  log("CSV_GRUP", `${subj}: ${from || "Tüm Dersler"} -> ${to || "Tüm Dersler"}`);
+  write({ ...named(), ...changes });
+}
+
+// Pointer olayları hem farede hem dokunmatik ekranda çalışır
+function chip(subj, group, i) {
+  const el = document.createElement("span");
+  el.className = "chip";
+  el.dataset.s = subj;
+  el.textContent = group ? `☰ ${i + 1}. ${label(subj)}` : label(subj);
+  if (group) {
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "✕";
+    x.setAttribute("aria-label", "Gruptan çıkar");
+    x.onclick = () => dropSubject(subj, group, "", "", false);
+    el.appendChild(x);
+  }
+  el.onpointerdown = e => {
+    if (e.target.tagName === "BUTTON") return;
+    const x = e.clientX, y = e.clientY;
+    let moved = false;
+    dragging = true;
+    const modal = el.closest(".modal"), top = modal.scrollTop;
+    el.setPointerCapture(e.pointerId);
+    el.onpointermove = m => {
+      if (!moved && Math.hypot(m.clientX - x, m.clientY - y) < 6) return;
+      moved = true;
+      el.classList.add("drag");
+      // Ekranın kenarına yaklaşınca pencere kayar
+      if (m.clientY > innerHeight - 90) modal.scrollTop += 14;
+      if (m.clientY < 90) modal.scrollTop -= 14;
+      el.style.transform = `translate(${m.clientX - x}px,${m.clientY - y + modal.scrollTop - top}px)`;
+    };
+    el.onpointerup = el.onpointercancel = u => {
+      const hit = moved && u.type === "pointerup" && document.elementFromPoint(u.clientX, u.clientY);
+      const box = hit && hit.closest("[data-group]"), over = hit && hit.closest("[data-s]");
+      dragging = false;
+      el.onpointermove = null;
+      if (box) {
+        const r = over && over.getBoundingClientRect();
+        const after = !!r && (box.dataset.group ? u.clientY > r.top + r.height / 2 : u.clientX > r.left + r.width / 2);
+        dropSubject(subj, group, box.dataset.group, over ? over.dataset.s : "", after);
+      }
+      renderGroups();
+    };
+  };
+  return el;
+}
+
+function renderAdmin() {
+  renderGroups();
+  const ex = exam();
+  $("examSelect").innerHTML = Object.entries(exams()).map(([id, e]) =>
+    `<option value="${esc(id)}" ${id === examId() ? "selected" : ""}>${esc(e.name || "Ortak Sınav")}</option>`).join("");
+  $("toggleScrollBtn").textContent = `Oto Kaydır: ${autoScroll ? "Açık" : "Kapalı"}`;
+  if (document.activeElement !== $("renameExamName")) $("renameExamName").value = ex.name;
+  const list = $("adminSubjectList");
+  if (list.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  list.innerHTML = "";
+  ex.order.forEach((subj, idx) => {
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.draggable = true;
+    row.ondragstart = e => e.dataTransfer.setData("text", idx);
+    row.ondragover = e => e.preventDefault();
+    row.ondrop = e => {
+      e.preventDefault();
+      const order = [...ex.order];
+      const [moved] = order.splice(Number(e.dataTransfer.getData("text")), 1);
+      order.splice(idx, 0, moved);
+      log("DERS_SIRASI", order.join(" > "));
+      write({ [`${base()}/order`]: order });
+    };
+    row.innerHTML = `<strong>☰ ${esc(label(subj))}</strong><div style="display:flex;gap:8px">
+      <input type="number" min="1" max="200" value="${ex.counts[subj] || 20}" style="width:84px">
+      <button type="button" data-move="-1" aria-label="Yukarı">▲</button><button type="button" data-move="1" aria-label="Aşağı">▼</button>
+      <button type="button" class="bad">Sil</button></div>`;
+    row.querySelectorAll("[data-move]").forEach(b => (b.onclick = () => {
+      const order = [...ex.order], to = idx + Number(b.dataset.move);
+      if (to < 0 || to >= order.length) return;
+      [order[idx], order[to]] = [order[to], order[idx]];
+      log("DERS_SIRASI", order.join(" > "));
+      write({ [`${base()}/order`]: order });
+    }));
+    row.querySelector("input").onchange = e => {
+      const n = clamp(e.target.value);
+      log("SORU_SAYISI", `${ex.name} | ${subj}: ${n}`);
+      write({ [`${base()}/counts/${subj}`]: n });
+    };
+    row.querySelector(".bad").onclick = () => {
+      if (row.dataset.sure) {
+        log("DERS_SIL", `${ex.name} | ${subj}`);
+        write({ [`${base()}/order`]: ex.order.filter(s => s !== subj) });
+      } else {
+        row.dataset.sure = 1;
+        row.querySelector(".bad").textContent = "Emin misiniz?";
+      }
+    };
+    list.appendChild(row);
+  });
+}
+
+function renderLogs() {
+  $("logBox").innerHTML = Object.values(logs).filter(Boolean).sort((a, b) => b.ts - a.ts).slice(0, 200)
+    .map(l => `<div>[${esc(l.t)}] <b>IP:${esc(l.ip)}</b> | ${esc(l.type)}: ${esc(l.detail)}</div>`).join("");
+}
+
+function render() {
+  if (activeSubject && ready && !exam().order.includes(activeSubject)) activeSubject = "";
+  $("lobby").style.display = activeSubject ? "none" : "block";
+  $("workspace").classList.toggle("open", !!activeSubject);
+  $("dock").classList.toggle("open", !!activeSubject);
+  if (activeSubject) renderQuestions(); else { builtKey = ""; renderLobby(); }
+  renderAdmin();
+}
+
+let hits = 0, hitTimer;
+$("logoImg").onerror = () => $("logoBtn").classList.add("fallback");
+$("logoBtn").onclick = () => {
+  clearTimeout(hitTimer);
+  hitTimer = setTimeout(() => (hits = 0), 3500);
+  if (++hits < 9) return;
+  hits = 0;
+  log("AYAR_ACILDI", "Ayarlar açıldı");
+  $("settingsModal").classList.add("open");
+};
+$("closeModalBtn").onclick = () => $("settingsModal").classList.remove("open");
+$("backBtn").onclick = () => { activeSubject = ""; render(); };
+
+// Seçilen sınav tüm öğretmenlerde aktif olur
+$("examSelect").onchange = e => { write({ activeExam: e.target.value }); log("SINAV_SEC", exam().name); };
+$("addExamBtn").onclick = async () => {
+  const name = $("newExamName").value.trim();
+  if (!name) return;
+  const id = "ex_" + Date.now();
+  if (await write({ [`exams/${id}/name`]: name, activeExam: id })) {
+    $("newExamName").value = "";
+    log("SINAV_EKLE", name);
+  }
+};
+$("renameExamBtn").onclick = async () => {
+  const name = $("renameExamName").value.trim(), old = exam().name;
+  if (!name || name === old) return;
+  if (await write({ [`${base()}/name`]: name })) {
+    log("SINAV_ADI", `${old} -> ${name}`);
+    toast("Sınav adı değiştirildi.");
+  }
+};
+$("addSubjectBtn").onclick = async () => {
+  const name = $("subjectNameInput").value.trim(), count = clamp($("subjectCountInput").value), ex = exam();
+  if (!name) return;
+  if (/[.#$\[\]\/]/.test(name)) return toast("Ders adında . # $ [ ] / kullanılamaz.");
+  const order = ex.order.includes(name) ? ex.order : [...ex.order, name];
+  if (await write({ ...named(), [`${base()}/order`]: order, [`${base()}/counts/${name}`]: count })) {
+    $("subjectNameInput").value = "";
+    log("DERS_EKLE", `${ex.name} | ${name} (${count} soru)`);
+  }
+};
+$("toggleScrollBtn").onclick = () => { autoScroll = !autoScroll; renderAdmin(); };
+
+function downloadCsv(items, fileName) {
+  const ex = exam(), cell = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["Sinav", "Grup", "Ders", "Soru", "Sik", "Kazanim"]];
+  items.forEach(([g, s]) => {
+    for (let i = 1; i <= (ex.counts[s] || 20); i++)
+      rows.push([ex.name, g, s, i, answer(s, i).choice || "", answer(s, i).outcome || ""]);
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(r => r.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `${fileName.replace(/[\s\/\\:]+/g, "_")}_cevap_anahtari.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  log("CSV_INDIR", fileName);
+}
+// Genel indirme: önce gruplar sırayla, en sonda grupsuz dersler
+$("exportCsvBtn").onclick = () => {
+  const ex = exam();
+  const items = ex.groups.flatMap(g => members(ex, g).map(s => [g, s]));
+  const used = new Set(items.map(x => x[1]));
+  downloadCsv([...items, ...ex.order.filter(s => !used.has(s)).map(s => ["", s])], ex.name);
+};
+
+$("addGroupBtn").onclick = async () => {
+  const name = $("groupName").value.trim(), ex = exam();
+  if (!name || ex.groups.includes(name)) return;
+  // Silinmiş aynı adlı gruptan kalan atamalar temizlenir
+  const changes = { ...named(), [`${base()}/groups`]: [...ex.groups, name] };
+  Object.assign(changes, listChanges(ex, name, null));
+  if (await write(changes)) $("groupName").value = "";
+};
+
+$("bulkBtn").onclick = async () => {
+  const ex = exam(), order = [...ex.order], changes = { ...named() }, bad = [];
+  let n = 0;
+  $("bulkText").value.split("\n").map(l => l.trim()).filter(Boolean).forEach(line => {
+    const m = line.match(/^(.*?)\s*[,;]\s*(\d+)$/);
+    const name = (m ? m[1] : line).trim();
+    if (!name || /[.#$\[\]\/]/.test(name.replace(/\./g, "")) || (!m && /[,;]\s*$/.test(line))) return bad.push(line);
+    const key = name.replace(/\./g, "");
+    if (!order.includes(key)) order.push(key);
+    changes[`${base()}/counts/${key}`] = clamp(m ? m[2] : 20);
+    n++;
+  });
+  if (!n) return toast("Eklenecek geçerli satır yok.");
+  changes[`${base()}/order`] = order;
+  if (await write(changes)) {
+    $("bulkText").value = bad.join("\n");
+    toast(bad.length ? `${n} ders eklendi. Kutuda kalan satırları düzeltin.` : `${n} ders eklendi.`);
+    log("TOPLU_DERS_EKLE", `${n} ders`);
+  }
+};
+
+document.querySelectorAll("[data-qopt]").forEach(b => (b.onclick = () => setChoice(focusedQ, b.dataset.qopt)));
+$("dockSameBtn").onclick = () => copyOutcome(focusedQ);
+$("subjectList").innerHTML = SUBJECTS.map(s => `<option value="${s}">`).join("");
+
+const audio = $("audioPlayer"), audioBtn = $("toggleAudioBtn");
+async function playAudio() {
+  try { await audio.play(); audioBtn.textContent = "Ses: Açık"; }
+  catch { audioBtn.textContent = "Ses: Engellendi (Tıkla)"; }
+}
+audioBtn.onclick = () => {
+  clearTimeout(audioTimer);
+  audio.muted = false;
+  if (audio.paused) return playAudio();
+  audio.pause();
+  audioBtn.textContent = "Ses: Kapalı";
+};
+let audioTimer;
+addEventListener("click", e => {
+  if (audioBtn.contains(e.target)) return;
+  // iPhone için sesin kilidi tıklama anında sessizce açılır
+  audio.muted = true;
+  audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {}).finally(() => (audio.muted = false));
+  audioTimer = setTimeout(playAudio, 11000);
+}, { once: true, capture: true });
+
+showConn();
+
+addEventListener("keydown", e => {
+  const k = e.key.toUpperCase();
+  if (!activeSubject || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName) || !/^[A-E]$/.test(k)) return;
+  if (document.querySelector(".modal-backdrop.open")) return;
+  setChoice(focusedQ, k);
+});
+
+render();
+listen(STATE_URL, (path, data) => { cloud = apply(cloud, path, data); ready = true; render(); });
+listen(LOGS_QUERY, (path, data) => { logs = apply(logs, path, data); renderLogs(); });
+fetch("https://api.ipify.org?format=json").then(r => r.json()).then(j => (clientIp = j.ip))
+  .catch(() => {}).finally(() => log("GIRIS", "Sayfa açıldı"));
+</script>
+</body>
+</html>
